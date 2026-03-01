@@ -1,0 +1,68 @@
+[package]
+name = "polymarket-hft"
+version = "0.1.0"
+edition = "2021"
+description = "Low-latency HFT bot for Polymarket 5-min BTC Up/Down binary markets"
+
+[dependencies]
+# === Polymarket Official SDK ===
+# Features: clob (trading), ws (orderbook streams), gamma (market discovery), 
+# data (positions), rtds (real-time data), heartbeats (keep-alive)
+polymarket-client-sdk = { version = "0.3", features = [
+    "clob", "ws", "gamma", "data", "rtds", "heartbeats"
+] }
+
+# === Async Runtime ===
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+
+# === WebSocket (for Binance — not covered by Polymarket SDK) ===
+tokio-tungstenite = { version = "0.21", features = ["native-tls"] }
+
+# === HTTP Client (for Gamma API fallback / direct calls) ===
+reqwest = { version = "0.11", features = ["json", "native-tls"] }
+
+# === Serialization ===
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# === Numeric Precision (critical for financial calcs) ===
+rust_decimal = { version = "1", features = ["serde-with-str", "maths"] }
+rust_decimal_macros = "1"
+
+# === Ethereum / Signing ===
+alloy = { version = "0.12", features = ["signers", "signer-local"] }
+
+# === Time ===
+chrono = { version = "0.4", features = ["serde"] }
+
+# === Logging ===
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+
+# === Concurrency ===
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+
+# === Configuration ===
+toml = "0.8"
+
+# === Error Handling ===
+thiserror = "1"
+anyhow = "1"
+
+# === Utilities ===
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+
+# === Release Optimizations ===
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+target-cpu = "native"
+
+[profile.release.build-override]
+opt-level = 3

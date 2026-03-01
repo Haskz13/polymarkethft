@@ -1,0 +1,91 @@
+# ============================================================
+# Polymarket BTC 5-Min HFT Bot Configuration
+# ============================================================
+# IMPORTANT: Never commit this file with real keys.
+# Use environment variables for secrets in production.
+
+[general]
+# "paper" = log signals only, no real orders
+# "live"  = execute real trades
+mode = "paper"
+log_level = "info"
+
+[binance]
+# Raw trade stream — lowest latency for individual fills
+ws_url = "wss://stream.binance.com:9443/ws/btcusdt@trade"
+# Reconnection settings
+reconnect_delay_ms = 250
+max_reconnect_attempts = 10
+# Ring buffer for tick data (number of ticks to retain)
+tick_buffer_size = 5000
+
+[polymarket]
+# CLOB API
+clob_url = "https://clob.polymarket.com"
+# WebSocket for orderbook streaming
+ws_url = "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+# Gamma API for market discovery
+gamma_url = "https://gamma-api.polymarket.com"
+# Polygon chain ID
+chain_id = 137
+
+# Authentication — override with env vars:
+#   POLYMARKET_PRIVATE_KEY, POLYMARKET_API_KEY, 
+#   POLYMARKET_API_SECRET, POLYMARKET_API_PASSPHRASE
+private_key = ""
+api_key = ""
+api_secret = ""
+api_passphrase = ""
+
+# Signature type: 0 = EOA, 1 = Proxy (email), 2 = GnosisSafe (browser)
+signature_type = 0
+# Optional: override derived funder address
+funder_address = ""
+
+[strategy]
+# --- Edge Detection ---
+# Minimum edge in basis points to enter a trade
+# 30 bps = 0.30%. Must exceed fees + slippage.
+min_edge_bps = 30
+# Maximum edge — beyond this, data is likely stale/erroneous
+max_edge_bps = 500
+
+# --- Momentum Model ---
+# Logistic curve steepness factor (higher = more aggressive)
+logistic_k = 150.0
+# Weight for recent momentum vs total delta (0.0 - 1.0)
+momentum_weight = 0.3
+# Seconds of recent ticks to compute momentum
+momentum_window_secs = 30
+
+# --- Timing ---
+# Seconds before interval end to stop entering new positions
+entry_cutoff_secs = 60
+# Seconds before next interval to pre-fetch market
+prefetch_secs = 30
+# Strategy evaluation interval in milliseconds
+eval_interval_ms = 50
+
+# --- Stale Quote Detection ---
+# If Polymarket orderbook hasn't updated in this many ms, quotes are stale
+stale_quote_threshold_ms = 2000
+
+[risk]
+# --- Position Sizing ---
+# Fractional Kelly multiplier (0.25 = quarter Kelly, conservative)
+kelly_fraction = 0.25
+# Maximum bet as fraction of bankroll
+max_bet_fraction = 0.10
+# Minimum bankroll to continue trading (USD)
+min_bankroll = 50.0
+
+# --- Circuit Breakers ---
+# Maximum daily loss as fraction of starting bankroll
+max_daily_loss_fraction = 0.15
+# Consecutive losses before pausing
+max_consecutive_losses = 10
+# Pause duration after circuit breaker (seconds)
+pause_duration_secs = 300
+
+# --- Starting Capital ---
+initial_bankroll = 500.0
